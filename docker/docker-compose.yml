@@ -1,0 +1,43 @@
+services:
+  redis:
+    container_name: emcp-redis
+    security_opt:
+      - no-new-privileges:false
+    image: 'redis:alpine'
+    expose:
+      - '6379'
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep PONG']
+      interval: 1s
+      timeout: 3s
+      retries: 5
+
+  api:
+    container_name: emcp-api
+    build:
+      dockerfile: ../docker/server/Dockerfile
+      context: ../server
+      target: development
+    volumes:
+      - ../server:/app
+      - node_modules_cache:/app/node_modules
+    env_file:
+      - ../server/.env
+    command: npm run start:dev
+    expose:
+      - 3000
+    ports:
+      - 3000:3000
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3000/api/health || exit 1']
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      - redis
+
+volumes:
+  node_modules_cache:
