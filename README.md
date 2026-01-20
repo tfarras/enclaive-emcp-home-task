@@ -350,59 +350,7 @@ Environment variables are injected at build time via Vite:
 VITE_API_URL=http://localhost:3001
 ```
 
-## Development Workflow
-
-### Using Docker Compose
-
-```bash
-# Start all services
-docker-compose -f docker/docker-compose.yml up
-
-# View logs for specific service
-docker-compose -f docker/docker-compose.yml logs -f client
-docker-compose -f docker/docker-compose.yml logs -f api
-
-# Rebuild images
-docker-compose -f docker/docker-compose.yml up --build
-
-# Stop all services
-docker-compose -f docker/docker-compose.yml down
-
-# Stop and remove volumes
-docker-compose -f docker/docker-compose.yml down -v
-```
-
-### Local Development with Node.js
-
-```bash
-# Terminal 1: Redis
-docker run -d --name redis -p 6379:6379 redis:alpine
-
-# Terminal 2: Server
-cd server
-npm run start:dev
-
-# Terminal 3: Client
-cd client
-npm run dev
-```
-
 ## Troubleshooting
-
-### Client won't start in Docker: "EACCES: permission denied"
-
-**Cause:** Volume mount permissions issue with Vite
-
-**Solution:**
-
-```bash
-# Rebuild without cache
-docker-compose -f docker/docker-compose.yml up --build --no-cache
-
-# Or remove volumes and rebuild
-docker-compose -f docker/docker-compose.yml down -v
-docker-compose -f docker/docker-compose.yml up --build
-```
 
 ### Can't connect to Redis
 
@@ -449,15 +397,3 @@ docker-compose -f docker/docker-compose.yml up --build
 2. Make changes with clear commit messages
 3. Test locally and with Docker
 4. Push and create a pull request
-
-## Support
-
-For issues or questions:
-
-- Email: itzhak@enclaive.io
-- Check existing documentation and logs first
-- Include relevant error messages and Docker output
-
-## License
-
-Part of Enclaive development home test
