@@ -34,7 +34,6 @@ RUN apt-get update && apt-get install -y curl
 WORKDIR /app
 
 COPY --chown=1000:1000 . .
-COPY --chown=1000:1000 --from=development /app/.npmrc .
 COPY --chown=1000:1000 --from=development /app/node_modules ./node_modules
 
 RUN npm run patches:apply

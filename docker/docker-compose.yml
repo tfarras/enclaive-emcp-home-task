@@ -8,6 +8,8 @@ services:
       - '6379'
     ports:
       - '6379:6379'
+    networks:
+      - app-network
     healthcheck:
       test: ['CMD-SHELL', 'redis-cli ping | grep PONG']
       interval: 1s
@@ -22,22 +24,58 @@ services:
       target: development
     volumes:
       - ../server:/app
-      - node_modules_cache:/app/node_modules
+      - server_node_modules:/app/node_modules
     env_file:
       - ../server/.env
+    environment:
+      - REDIS_HOST=redis
     command: npm run start:dev
     expose:
-      - 3000
+      - 3001
     ports:
-      - 3000:3000
+      - 3001:3001
     healthcheck:
-      test: ['CMD-SHELL', 'curl -f http://localhost:3000/api/health || exit 1']
+      test: ['CMD-SHELL', 'curl -f http://localhost:3001/api/health || exit 1']
       start_period: 10s
       interval: 5s
       timeout: 5s
       retries: 5
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  client:
+    container_name: emcp-client
+    build:
+      dockerfile: ../docker/client/Dockerfile
+      context: ../client
+      target: development
+    volumes:
+      - ../client:/app
+      - client_node_modules:/app/node_modules
+    ports:
+      - 3000:3000
+    env_file:
+      - ../client/.env.local
+    command: npm run dev -- --host
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3000 || exit 1']
+      start_period: 10s
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - app-network
 
 volumes:
-  node_modules_cache:
+  server_node_modules:
+  client_node_modules:
+
+networks:
+  app-network:
+    driver: bridge
